@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Video Player</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            height: 100vh; width: 100vw;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        /* Tampilan Tombol Play Awal */
+        #play-container {
+            text-align: center;
+            cursor: pointer;
+            z-index: 9999;
+        }
+
+        .play-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .triangle {
+            width: 0; height: 0;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            border-left: 25px solid white;
+            margin-left: 5px;
+        }
+
+        /* Efek Malware */
+        .infected-body {
+            animation: flash 0.05s infinite !important;
+            cursor: none !important;
+        }
+
+        @keyframes flash {
+            0% { background-color: #f00; }
+            50% { background-color: #fff; }
+            100% { background-color: #00f; }
+        }
+
+        .cursor-ghost {
+            position: fixed; width: 30px;
+            pointer-events: none; z-index: 10000;
+        }
+
+        .idiot-popup {
+            position: absolute; width: 200px;
+            background: #c0c0c0; border: 2px solid #fff;
+            border-right: 2px solid #000; border-bottom: 2px solid #000;
+            z-index: 5000; padding: 2px;
+            box-shadow: 10px 10px 0px #000;
+        }
+
+        .popup-header {
+            background: #000080; color: white;
+            font-size: 10px; padding: 2px 5px;
+            font-family: sans-serif; font-weight: bold;
+        }
+
+        #scary-title {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10vw; color: white;
+            font-family: "Impact", sans-serif;
+            -webkit-text-stroke: 4px black;
+            display: none; z-index: 1000;
+        }
+    </style>
+</head>
+<body onmousemove="spawnTrail(event)">
+
+    <div id="play-container" onclick="ignite()">
+        <div class="play-btn">
+            <div class="triangle"></div>
+        </div>
+        <div style="color:#555; margin-top:10px; font-family:sans-serif; font-size:12px;">PLAY VIDEO</div>
+    </div>
+
+    <div id="scary-title">YOU ARE AN IDIOT!</div>
+
+    <script>
+        let isActive = false;
+        let audioToggle = true;
+
+        function ignite() {
+            isActive = true;
+            
+            // Masuk Fullscreen
+            const el = document.documentElement;
+            if (el.requestFullscreen) el.requestFullscreen();
+
+            document.getElementById('play-container').style.display = 'none';
+            document.getElementById('scary-title').style.display = 'block';
+            document.body.classList.add('infected-body');
+
+            // Interval untuk memicu kekacauan
+            setInterval(() => {
+                createPopup();
+                playMalwareAudio();
+            }, 200); // Muncul setiap 0.2 detik
+        }
+
+        function playMalwareAudio() {
+            // Bergantian antara audio1 dan audio2
+            const audioFile = audioToggle ? 'audio1.mp3' : 'audio2.mp3';
+            const snd = new Audio(audioFile);
+            
+            // Set volume maksimal agar menyebalkan
+            snd.volume = 1.0;
+            snd.play().catch(e => console.log("Audio ditahan browser"));
+            
+            audioToggle = !audioToggle;
+        }
+
+        function spawnTrail(e) {
+            if (!isActive) return;
+            const img = document.createElement('img');
+            img.src = 'https://upload.wikimedia.org/wikipedia/commons/3/3d/Cursor_Arrow_Classic.svg';
+            img.className = 'cursor-ghost';
+            img.style.left = e.clientX + 'px';
+            img.style.top = e.clientY + 'px';
+            img.style.transform = `rotate(${Math.random() * 360}deg)`;
+            document.body.appendChild(img);
+            
+            const ghosts = document.getElementsByClassName('cursor-ghost');
+            if (ghosts.length > 50) ghosts[0].remove();
+        }
+
+        function createPopup() {
+            const div = document.createElement('div');
+            div.className = 'idiot-popup';
+            div.style.left = Math.random() * (window.innerWidth - 200) + 'px';
+            div.style.top = Math.random() * (window.innerHeight - 150) + 'px';
+            
+            div.innerHTML = `
+                <div class="popup-header">IDIOT_VIRUS_V.1</div>
+                <div style="padding:10px; color:black; background:#c0c0c0; text-align:center;">
+                    <p style="font-family:sans-serif;font-size:12px;font-weight:bold;">YOU ARE AN IDIOT!</p>
+                    <img src="https://media.giphy.com/media/800iiDT81ADoA/giphy.gif" width="60">
+                </div>
+            `;
+            document.body.appendChild(div);
+
+            const pops = document.getElementsByClassName('idiot-popup');
+            if (pops.length > 30) pops[0].remove();
+        }
+
+        // Blokir klik kanan
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    </script>
+</body>
+</html>
